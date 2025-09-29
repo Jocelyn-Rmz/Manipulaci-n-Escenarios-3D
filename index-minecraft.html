@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>three.js webgl - geometry - minecraft</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+
+  <!-- Hoja de estilos externa -->
+  <link type="text/css" rel="stylesheet" href="css/main.css" />
+
+  <style>
+    /* ===== Estilo base del body =====
+       Fondo celeste, color de texto marrón claro,
+       sin margen y con overflow oculto para vista fullscreen */
+    body {
+      background-color: #bfd1e5;
+      color: #61443e;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    /* Estilo de enlaces */
+    a { color: #a06851; }
+
+    /* ===== NUEVO: panel de biomas =====
+       user-select:none evita selección accidental de texto.
+       outline:none en botón enfocado evita marco azul. */
+    #biomeUI { user-select:none; }
+    #biomeUI .bbtn:focus { outline: none; }
+    /* --- Fin de estilos extra para selección de biomas --- */
+  </style>
+</head>
+<body>
+  <!-- Contenedor principal donde se inyectará el canvas WebGL -->
+  <div id="container"></div>
+
+  <!-- Caja de información (arriba-izq) -->
+  <div id="info">
+    <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> -
+    <a href="http://www.minecraft.net/" target="_blank" rel="noopener">minecraft</a> demo.
+    featuring <a href="http://painterlypack.net/" target="_blank" rel="noopener">painterly pack</a><br />
+    (left click: forward, right click: backward)
+  </div>
+
+  <!-- ===== Import Map =====
+       Permite usar ES Modules de Three.js y sus addons
+       sin rutas largas ni absolutas. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./build/three.module.js",
+        "three/addons/": "./jsm/"
+      }
+    }
+  </script>
+
+  <!-- ===== Script principal =====
+       Aquí está toda la lógica del mundo "minecraft" con geometría,
+       texturas, árboles y sistema de biomas. -->
+  <script type="module" src="js/mainminecraft.js"></script>
+</body>
+</html>

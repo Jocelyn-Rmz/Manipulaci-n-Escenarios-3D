@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>three.js webgl - orbit controls (blue + pelotitas)</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+
+  <!-- Estilos externos generales -->
+  <link rel="stylesheet" href="main.css">
+
+  <style>
+    /* ===== Fondo en azules (gradiente radial) ===== */
+    body {
+      margin: 0; overflow: hidden; color: #e2e8f0;
+      background:
+        radial-gradient(1200px 600px at 70% -200px, #19406f 8%, #0e2033 42%, #0a1422 100%);
+    }
+
+    /* Estilos de links */
+    a { color: #9bdcff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ===== Caja de información (arriba-izquierda) ===== */
+    #info{
+      position:fixed; top:10px; left:10px; z-index:5;
+      padding:6px 10px; border-radius:10px;
+      background:rgba(0,0,0,.35); color:#e2e8f0; font:600 13px system-ui;
+      border:1px solid rgba(148,163,184,.25);
+    }
+
+    /* ===== Tarjeta de ayuda (abajo-derecha) ===== */
+    .help-keys{
+      position:fixed; right:12px; bottom:12px; z-index:12;
+      width: 280px; max-width: 86vw;
+      background: rgba(10, 20, 34, .75);
+      border: 1px solid rgba(148,163,184,.25);
+      border-radius: 12px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 10px 30px rgba(0,0,0,.3);
+      font: 500 13px system-ui;
+      color:#e2e8f0;
+    }
+
+    /* Encabezado de la tarjeta */
+    .help-keys header{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:8px 10px; border-bottom:1px solid rgba(148,163,184,.2);
+      background: linear-gradient(180deg, rgba(56,189,248,.08), transparent);
+      font-weight:600;
+    }
+
+    /* Cuerpo de la tarjeta */
+    .help-keys .body{ padding:10px; line-height:1.35; }
+    .help-keys .row{ display:flex; justify-content:space-between; gap:10px; margin:6px 0; }
+    .help-keys .muted{ color:#94a3b8; }
+
+    /* Teclas estilo <kbd> */
+    .help-keys kbd{
+      background:#0c1626; border:1px solid rgba(148,163,184,.35);
+      border-bottom-color: rgba(148,163,184,.55);
+      padding:2px 6px; border-radius:6px; font-weight:600;
+      box-shadow: inset 0 -1px 0 rgba(255,255,255,.04);
+    }
+
+    /* Botón cerrar de la tarjeta */
+    .help-keys .close{
+      cursor:pointer; border:1px solid rgba(148,163,184,.25);
+      padding:2px 8px; border-radius:8px; background:rgba(2,6,23,.35);
+      color:#e2e8f0; font-weight:600;
+    }
+    .help-keys .close:hover{ filter:brightness(1.15); }
+  </style>
+</head>
+
+<body>
+  <!-- ===== Caja informativa ===== -->
+  <div id="info">
+    <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> – orbit controls (Blue + pelotitas)
+  </div>
+
+  <!-- ===== Tarjeta de ayuda con controles ===== -->
+  <aside class="help-keys" id="helpKeys">
+    <header>
+      <span>Teclas y gestos</span>
+      <button class="close" id="btnHelpClose">OK</button>
+    </header>
+    <div class="body">
+      <div class="row"><span><kbd>V</kbd></span><span class="muted">Wireframe on/off</span></div>
+      <div class="row"><span><kbd>R</kbd></span><span class="muted">Reset vista</span></div>
+      <div class="row"><span><kbd>A</kbd></span><span class="muted">Auto-rotar on/off</span></div>
+      <div class="row"><span>Rueda mouse</span><span class="muted">Zoom</span></div>
+      <div class="row"><span>Arrastrar (izq.)</span><span class="muted">Orbitar</span></div>
+      <div class="row"><span>Arrastrar (der.)</span><span class="muted">Pan / desplazar</span></div>
+      <div class="row"><span>Flechas</span><span class="muted">Desplazarse</span></div>
+    </div>
+  </aside>
+
+  <!-- ===== Import Map ===== -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./build/three.module.js",
+        "three/addons/": "./jsm/"
+      }
+    }
+  </script>
+
+  <!-- ===== Script principal de la demo ===== -->
+  <script type="module" src="js/mainorbit.js"></script>
+
+  <script>
+    /* ===== Cerrar tarjeta de ayuda ===== */
+    const help = document.getElementById('helpKeys');
+    const btnClose = document.getElementById('btnHelpClose');
+    btnClose?.addEventListener('click', ()=> help?.remove());
+  </script>
+</body>
+</html>

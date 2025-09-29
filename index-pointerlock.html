@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>three.js - pointerlock controls (blue + pelotitas)</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+  <!-- Hoja de estilos global del proyecto -->
+  <link type="text/css" rel="stylesheet" href="css/main.css" />
+
+  <style>
+    /* ====== Reset y layout base de la página ====== */
+    /* Ocupa alto completo, quita márgenes y oculta scroll para experiencia fullscreen */
+    html, body { height: 100%; margin: 0; overflow: hidden; }
+
+    /* ====== Overlay de inicio (Pointer Lock) ======
+       Capa semitransparente que cubre toda la pantalla al inicio.
+       Sirve para mostrar instrucciones y pedir click del usuario para capturar el mouse. */
+    #blocker { position: absolute; inset: 0; background-color: rgba(0,0,0,0.5); }
+
+    /* Contenedor de textos dentro del overlay:
+       Centrado con flexbox, texto claro y cursor tipo "pointer" para invitar a hacer click. */
+    #instructions {
+      width: 100%; height: 100%; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center;
+      font-size: 14px; cursor: pointer; color: #fff;
+    }
+
+    /* ====== HUD de puntuación (parte superior centrado) ======
+       Muestra puntaje y pistas rápidas. Fijo, con fondo translúcido y borde sutil. */
+    #hud {
+      position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 10; padding: 6px 12px; border-radius: 10px;
+      background: rgba(10, 20, 34, .65); color: #e2e8f0;
+      font: 600 14px system-ui; border: 1px solid rgba(148,163,184,.25);
+    }
+
+    /* ====== Tarjeta de ayuda (abajo-derecha) ======
+       Caja con “tips” de controles. Tiene blur, sombra y puede cerrarse. */
+    .help-keys{
+      position:fixed; right:12px; bottom:12px; z-index:12;
+      width: 280px; max-width: 86vw;
+      background: rgba(10, 20, 34, .75);
+      border: 1px solid rgba(148,163,184,.25);
+      border-radius: 12px; backdrop-filter: blur(6px);
+      box-shadow: 0 10px 30px rgba(0,0,0,.3);
+      font: 500 13px system-ui; color:#e2e8f0;
+    }
+
+    /* Encabezado de la tarjeta: título + botón OK */
+    .help-keys header{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:8px 10px; border-bottom:1px solid rgba(148,163,184,.2);
+      background: linear-gradient(180deg, rgba(56,189,248,.08), transparent);
+      font-weight:600;
+    }
+
+    /* Cuerpo de la tarjeta: lista de filas con atajos y descripciones */
+    .help-keys .body{ padding:10px; line-height:1.35; }
+
+    /* Fila de ayuda: atajo a la izquierda, descripción a la derecha */
+    .help-keys .row{ display:flex; justify-content:space-between; gap:10px; margin:6px 0; }
+
+    /* Texto atenuado para descripciones */
+    .help-keys .muted{ color:#94a3b8; }
+
+    /* Estilo visual tipo <kbd> para teclas */
+    .help-keys kbd{
+      background:#0c1626; border:1px solid rgba(148,163,184,.35);
+      border-bottom-color: rgba(148,163,184,.55);
+      padding:2px 6px; border-radius:6px; font-weight:600;
+      box-shadow: inset 0 -1px 0 rgba(255,255,255,.04);
+    }
+
+    /* Botón para cerrar la tarjeta de ayuda */
+    .help-keys .close{
+      cursor:pointer; border:1px solid rgba(148,163,184,.25);
+      padding:2px 8px; border-radius:8px; background:rgba(2,6,23,.35);
+      color:#e2e8f0; font-weight:600;
+    }
+    .help-keys .close:hover{ filter:brightness(1.15); }
+  </style>
+</head>
+<body>
+  <!-- ====== HUD de puntuación ======
+       Elemento flotante que se actualiza desde JS para mostrar el score y tips. -->
+  <div id="hud">Score: 0 · <span id="hudHint">F: Linterna | Shift: Sprint</span></div>
+
+  <!-- ====== Overlay inicial (Pointer Lock) ======
+       Bloquea la interacción del juego hasta que el usuario haga click.
+       Aquí se muestran instrucciones de controles básicos. -->
+  <div id="blocker">
+    <div id="instructions">
+      <p style="font-size:36px">Click to play</p>
+      <p>
+        Move: WASD · Jump: SPACE · Look: MOUSE<br/>
+        Sprint: Shift · Flashlight: F · Shoot/Collect: Click
+      </p>
+    </div>
+  </div>
+
+  <!-- ====== Tarjeta de ayuda (UI de referencia) ======
+       Lista compacta de atajos y funciones rápidas. Se puede cerrar con el botón OK. -->
+  <aside class="help-keys" id="helpKeys">
+    <header>
+      <span>Controles rápidos</span>
+      <button class="close" id="btnHelpClose">OK</button>
+    </header>
+    <div class="body">
+      <div class="row"><span>W A S D</span><span class="muted">Mover</span></div>
+      <div class="row"><span>Espacio</span><span class="muted">Saltar</span></div>
+      <div class="row"><span>Shift</span><span class="muted">Sprint</span></div>
+      <div class="row"><span>F</span><span class="muted">Linterna on/off</span></div>
+      <div class="row"><span>Click</span><span class="muted">Tomar pelotita</span></div>
+      <div class="row"><span>Minimapa</span><span class="muted">Esquina sup. derecha</span></div>
+    </div>
+  </aside>
+
+  <!-- ====== Import Map para ES Modules ======
+       Define alias de importación para Three.js y sus addons,
+       permitiendo usar rutas limpias en el JS de módulos. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./build/three.module.js",
+        "three/addons/": "./jsm/"
+      }
+    }
+  </script>
+
+  <!-- ====== Lógica principal del juego ======
+       Carga el módulo 'js/mainpointerlock.js' donde está toda la escena,
+       controles tipo pointer lock, físicas y mecánicas del gameplay. -->
+  <script type="module" src="js/mainpointerlock.js"></script>
+
+  <script>
+    /* ====== Cerrar la tarjeta de ayuda ======
+       Remueve del DOM la tarjeta al hacer click en "OK".
+       El operador ?. evita errores si el elemento no se encuentra. */
+    const help = document.getElementById('helpKeys');
+    document.getElementById('btnHelpClose')?.addEventListener('click', ()=> help?.remove());
+  </script>
+</body>
+</html>
